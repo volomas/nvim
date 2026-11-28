@@ -57,8 +57,18 @@ vim.keymap.set('n', '<BS>', '<C-^>')
 vim.keymap.set('x', '>', [[>gv]])
 vim.keymap.set('x', '<', [[<gv]])
 
--- Toggle file explorer
-vim.api.nvim_set_keymap('n', '<leader>e', ':NvimTreeFindFile<cr>', { silent = true, noremap = true })
+-- Toggle file explorer (oil): opens the current file's directory in this window
+vim.keymap.set('n', '<leader>e', function()
+  if vim.bo.filetype == 'oil' then
+    require('oil').close()
+  else
+    vim.cmd 'Oil'
+  end
+end, { desc = 'Toggle file explorer' })
+
+-- `-` opens the explorer from a normal buffer. Inside oil the buffer-local
+-- mapping from oil itself wins, so `-` still means "go to parent directory".
+vim.keymap.set('n', '-', '<CMD>Oil<CR>', { desc = 'Open file explorer' })
 
 -- Rename the current file through LSP, so servers that support
 -- workspace/willRenameFiles (jdtls) can update classes/imports.
