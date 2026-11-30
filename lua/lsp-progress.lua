@@ -58,7 +58,10 @@ function M.status()
       texts[#texts + 1] = part.text
     end
   end
-  return table.concat(texts, ' · ')
+  -- '%' is a statusline item marker; double it so lualine passes it through.
+  -- lualine does not escape output of custom function components, and a lone
+  -- '%' followed by the component padding space is rejected by nvim (E539).
+  return (table.concat(texts, ' · '):gsub('%%', '%%%%'))
 end
 
 vim.api.nvim_create_autocmd('LspProgress', {
