@@ -100,9 +100,25 @@ if vim.fn.isdirectory(config_dir) == 0 then
   config_dir = jdtls_path .. '/' .. os_config:gsub('_arm$', '')
 end
 
--- Workspace: one directory per project (keyed by project root name)
+-- Workspace: one directory per project (keyed by project root name).
+-- Build output must never count as a root: the OpenAPI generator drops its own
+-- pom.xml / build.gradle / .project into target/generated-sources/openapi, so
+-- searching upward from a generated file stops there and starts a *second*
+-- jdtls with its own workspace and JVM (~850 MB, full reindex, no classpath).
+-- Anchor the search above /target/ instead so those files reuse the real client.
 local root_markers = { 'pom.xml', 'build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts', '.git' }
-local root_dir = require('jdtls.setup').find_root(root_markers)
+
+local function find_root()
+  local buf = vim.api.nvim_buf_get_name(0)
+  if buf == '' then
+    buf = vim.fn.getcwd()
+  end
+  local start = buf:match '^(.*)/target/' or buf -- project dir, never the build tree
+  local found = vim.fs.find(root_markers, { upward = true, path = start })[1]
+  return found and vim.fs.dirname(found) or nil
+end
+
+local root_dir = find_root()
 if not root_dir then
   -- Fallback: current working directory
   root_dir = vim.fn.getcwd()

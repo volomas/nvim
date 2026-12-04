@@ -121,14 +121,9 @@ return {
             [vim.diagnostic.severity.HINT] = '󰌶 ',
           },
         } or {},
-        -- current line is covered by virtual_lines below; avoid showing it twice
-        virtual_text = {
-          source = 'if_many',
-          spacing = 2,
-          current_line = false,
-        },
-        -- Show diagnostics as virtual lines for the current line (new in 0.12)
-        virtual_lines = { current_line = true },
+        -- No inline diagnostic text by default; use <leader>td to peek or the float on hover
+        virtual_text = false,
+        virtual_lines = false,
       }
 
       -- Enable the following language servers
@@ -196,6 +191,16 @@ return {
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
       require('mason-lspconfig').setup {}
+
+      -- mason-lspconfig's automatic_enable defaults to true, so every installed
+      -- server gets vim.lsp.enable()d - including jdtls. Java is owned by
+      -- ftplugin/java.lua (nvim-jdtls plus the debug/test bundles and a
+      -- per-project workspace), so the automatic client is a second server: it
+      -- runs its own root detection and, for a file under
+      -- target/generated-sources/openapi (which contains its own pom.xml),
+      -- starts a separate workspace and JVM (~850 MB, full reindex, no
+      -- classpath). Keep jdtls out of the native enable path.
+      vim.lsp.enable('jdtls', false)
 
       -- Register and enable servers using native Neovim 0.12 API
       for name, config in pairs(servers) do

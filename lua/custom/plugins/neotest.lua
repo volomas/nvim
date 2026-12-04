@@ -123,6 +123,22 @@ local function java_adapter()
     classpath_provider = java_classpath_provider(),
   })
 
+  -- The adapter is registered globally, so neotest asks it to discover positions
+  -- for every file in every project. neotest-java walks the *directory* of the
+  -- file it is given, so a Go stdlib file opened from
+  -- /opt/homebrew/Cellar/go/... made it scan all of /opt/homebrew/Cellar:
+  -- thousands of files, ~2500 failed treesitter parses in one second, a headless
+  -- `nvim --embed --headless -u NONE` subprocess, and a permanent +56 MB in the
+  -- parent (LuaJIT keeps the arena; see MEMO-nvim-memory-leak.md). Never discover
+  -- outside real Java sources.
+  local discover_positions = adapter.discover_positions
+  adapter.discover_positions = function(file_path)
+    if type(file_path) ~= 'string' or not file_path:match '%.java$' then
+      return nil
+    end
+    return discover_positions(file_path)
+  end
+
   local results = adapter.results
   adapter.results = function(spec, result, tree)
     pcall(function()
