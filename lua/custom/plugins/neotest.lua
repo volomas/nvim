@@ -107,14 +107,10 @@ end
 
 --- The Java adapter, with two small patches:
 ---
---- 1. `results`: neotest's result objects carry no timing information and
----    neotest-java deletes the JUnit XML reports right after parsing them, so
----    read the report files first and hand the durations to the results window
----    (lua/custom/java_test_results.lua).
---- 2. `build_spec`: the adapter hardcodes `--details=testfeed`, which prints a
----    progress feed to the launcher's stdout during the run. `--details=none`
----    keeps that noise out of the output panel. (JUnit's XML report still
----    writes a small `unique-id:` block per test; the results window strips it.)
+--- 1. `discover_positions`: never scan non-`.java` files (prevents neotest-java
+---    from walking external directories like Go stdlib; see MEMO-nvim-memory-leak.md).
+--- 2. `build_spec`: swap `--details=testfeed` for `--details=none` to keep
+---    progress noise out of the output panel.
 local function java_adapter()
   local adapter = require 'neotest-java'({
     incremental_build = true,
@@ -123,28 +119,12 @@ local function java_adapter()
     classpath_provider = java_classpath_provider(),
   })
 
-  -- The adapter is registered globally, so neotest asks it to discover positions
-  -- for every file in every project. neotest-java walks the *directory* of the
-  -- file it is given, so a Go stdlib file opened from
-  -- /opt/homebrew/Cellar/go/... made it scan all of /opt/homebrew/Cellar:
-  -- thousands of files, ~2500 failed treesitter parses in one second, a headless
-  -- `nvim --embed --headless -u NONE` subprocess, and a permanent +56 MB in the
-  -- parent (LuaJIT keeps the arena; see MEMO-nvim-memory-leak.md). Never discover
-  -- outside real Java sources.
   local discover_positions = adapter.discover_positions
   adapter.discover_positions = function(file_path)
     if type(file_path) ~= 'string' or not file_path:match '%.java$' then
       return nil
     end
     return discover_positions(file_path)
-  end
-
-  local results = adapter.results
-  adapter.results = function(spec, result, tree)
-    pcall(function()
-      require('custom.java_test_results').record_reports(spec.context and spec.context.reports_dir)
-    end)
-    return results(spec, result, tree)
   end
 
   local build_spec = adapter.build_spec
@@ -180,6 +160,41 @@ return {
     },
     keys = {
       {
+        '\\r',
+        function()
+          require('custom.test_runner').run()
+        end,
+        desc = 'Run: Nearest Test',
+      },
+      {
+        '\\R',
+        function()
+          require('custom.test_runner').run_file()
+        end,
+        desc = 'Run: Test File',
+      },
+      {
+        '\\d',
+        function()
+          require('custom.test_runner').run { strategy = 'dap' }
+        end,
+        desc = 'Debug: Nearest Test',
+      },
+      {
+        '\\D',
+        function()
+          require('custom.test_runner').run_file { strategy = 'dap' }
+        end,
+        desc = 'Debug: Test File',
+      },
+      {
+        '\\p',
+        function()
+          require('custom.test_runner').run_package()
+        end,
+        desc = 'Run: Package / Directory Tests',
+      },
+      {
         '<leader>ts',
         function()
           require('neotest').summary.toggle()
@@ -193,13 +208,21 @@ return {
         end,
         desc = 'Toggle test output panel',
       },
+      {
+        '<leader>tO',
+        function()
+          require('neotest').output.open { enter = true, auto_close = true }
+        end,
+        desc = 'Show test output popup',
+      },
     },
     config = function()
       require('neotest').setup {
         adapters = {
           require 'neotest-golang' {
             go_test_args = { '-v', '-race', '-count=1' },
-            dap_go_enabled = true, -- Enable DAP integration for debugging tests
+            dap_mode = 'dap-go',
+            testify_enabled = true,
           },
           java_adapter(),
         },

@@ -363,33 +363,10 @@ end, 'Goto: Test / Subject')
 -- the built-in runner reports "0 succeeded" and only writes to dap-repl.
 -- neotest-java runs the JUnit console standalone jar and reports real results.
 --
--- Results go to a run-scoped window (lua/custom/java_test_results.lua): only
--- the tests of this run, live status, failures with their message. <CR> on a
--- row opens its output/stack trace, i = jump to source, r = rerun.
-local java_tests = function()
-  return require 'custom.java_test_results'
-end
-
--- \r = run nearest test (method under cursor, or enclosing class), \R = whole class.
-map('n', '\\r', function()
-  java_tests().run()
-end, 'Run: Nearest Test')
-map('n', '\\R', function()
-  java_tests().run(vim.fn.expand '%')
-end, 'Run: Test Class')
-
--- \d / \D = same targets through nvim-dap (neotest-java DAP strategy).
-map('n', '\\d', function()
-  java_tests().run { strategy = 'dap' }
-end, 'Debug: Nearest Test')
-map('n', '\\D', function()
-  java_tests().run { vim.fn.expand '%', strategy = 'dap' }
-end, 'Debug: Test Class')
-
--- \u = rerun the last test (same as the Go ftplugin)
-map('n', '\\u', function()
-  java_tests().run_last()
-end, 'Run: Last Test')
+-- Uses built-in neotest UI (<leader>ts summary, <leader>to output panel, <leader>tO popup).
+-- Maps \r (nearest), \R (class/file), \d/\D (debug), \p (package); global \u
+-- (rerun last) and \s (stop) live in lua/keymaps.lua.
+require('custom.test_runner').attach(0)
 
 -- Organize imports: =o (already mapped globally via util.organize_imports; override with jdtls version)
 map('n', '=o', function()

@@ -37,6 +37,12 @@ vim.keymap.set('n', '<leader>c', function()
 end, { desc = '[C]lass / Go to Class' })
 
 vim.keymap.set('n', '\\\\', ':noh<CR>', { noremap = true })
+vim.keymap.set('n', '\\u', function()
+  require('custom.test_runner').run_last()
+end, { desc = 'Run: Rerun Last Test / Debug' })
+vim.keymap.set('n', '\\s', function()
+  require('custom.test_runner').stop()
+end, { desc = 'Run: Stop Test / Debug' })
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlight' })
 vim.keymap.set('n', '<C-d>', '<C-d>zz')
 vim.keymap.set('n', '<C-u>', '<C-u>zz')
@@ -82,7 +88,7 @@ vim.keymap.set('n', '<C-_>', 'gcc', { remap = true, desc = 'Toggle comment' })
 vim.keymap.set('x', '<C-_>', 'gc', { remap = true, desc = 'Toggle comment' })
 
 -- esc in terminal mode
-vim.keymap.set('t', '<Esc>', [[<C-\><C-n>]], { noremap = true })
+-- vim.keymap.set('t', '<Esc>', [[<C-\><C-n>]], { noremap = true })
 
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
@@ -120,6 +126,51 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'TermLeave' }, {
   callback = function()
     if vim.fn.getcmdwintype() == '' then
       vim.cmd.checktime()
+    end
+  end,
+})
+
+-- Protect stdlib, toolchains, and package caches from accidental edits (e.g. after gd)
+local readonly_roots = {
+  '/opt/homebrew/Cellar',
+  '/usr/local/Cellar',
+  '/usr/local/go',
+  vim.fn.expand '~/go/pkg/mod',
+  vim.fn.expand '~/.sdkman/candidates',
+  vim.fn.expand '~/.m2/repository',
+  vim.fn.expand '~/.gradle/caches',
+}
+for _, env_path in ipairs { vim.env.GOROOT, vim.env.GOMODCACHE } do
+  if env_path and env_path ~= '' then
+    table.insert(readonly_roots, env_path)
+  end
+end
+if vim.env.GOPATH and vim.env.GOPATH ~= '' then
+  for _, dir in ipairs(vim.split(vim.env.GOPATH, ':', { trimempty = true })) do
+    table.insert(readonly_roots, dir .. '/pkg/mod')
+  end
+end
+
+local readonly_prefixes = {}
+for _, root in ipairs(readonly_roots) do
+  local resolved = vim.uv.fs_realpath(root) or root
+  if not vim.endswith(resolved, '/') then
+    resolved = resolved .. '/'
+  end
+  table.insert(readonly_prefixes, resolved)
+end
+
+vim.api.nvim_create_autocmd('BufReadPost', {
+  desc = 'Mark stdlib and external package cache files as non-modifiable',
+  group = vim.api.nvim_create_augroup('readonly-external-libs', { clear = true }),
+  callback = function(event)
+    local path = vim.uv.fs_realpath(event.match) or event.match
+    for _, prefix in ipairs(readonly_prefixes) do
+      if vim.startswith(path, prefix) then
+        vim.bo[event.buf].readonly = true
+        vim.bo[event.buf].modifiable = false
+        return
+      end
     end
   end,
 })

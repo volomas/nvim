@@ -5,14 +5,8 @@ local opts = { buffer = true }
 -- Enable inlay hints by default for Go files (parameter names, type hints)
 vim.lsp.inlay_hint.enable(true, { bufnr = 0 })
 
--- Test keymaps
-map('n', '\\r', function()
-  require('neotest').run.run()
-end, vim.tbl_extend('force', opts, { desc = 'Run nearest test' }))
-
-map('n', '\\u', function()
-  require('neotest').run.run_last()
-end, vim.tbl_extend('force', opts, { desc = 'Re-run last test' }))
+-- Test keymaps (\r, \R, \d, \D, \p; global \u rerun and \s stop live in lua/keymaps.lua)
+require('custom.test_runner').attach(0)
 
 -- Code generation keymaps (via go.nvim)
 map('n', '<leader>gi', '<cmd>GoImpl<cr>', vim.tbl_extend('force', opts, { desc = 'Go: Implement interface' }))
