@@ -1,6 +1,6 @@
 # Neovim Configuration - Agent Guidelines
 
-Kickstart.nvim fork targeting Neovim 0.12+. Plugin manager: lazy.nvim (SSH git URLs).
+Kickstart.nvim fork targeting Neovim 0.13+. Plugin manager: lazy.nvim (SSH git URLs).
 
 ## Commands
 - **Format Lua**: `stylua %` (CLI) or `==` in any mode (conform.nvim, async)

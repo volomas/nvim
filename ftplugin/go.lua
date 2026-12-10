@@ -1,6 +1,6 @@
 -- Go-specific buffer settings and keymaps
 local map = vim.keymap.set
-local opts = { buffer = true }
+local opts = { buf = 0 }
 
 -- Enable inlay hints by default for Go files (parameter names, type hints)
 vim.lsp.inlay_hint.enable(true, { bufnr = 0 })

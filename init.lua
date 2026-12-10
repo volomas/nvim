@@ -7,6 +7,8 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
+-- Keep oil.nvim as the directory browser over Neovim 0.13's built-in `dir` plugin
+vim.g.loaded_nvim_dir_plugin = 1
 
 -- Detect zsh C-x C-e temp files as bash so LSP/completion works
 vim.filetype.add {
@@ -16,14 +18,14 @@ vim.filetype.add {
   },
 }
 
--- folding
-vim.api.nvim_create_autocmd({ 'FileType' }, {
+-- folding (LSP servers with textDocument/foldingRange override this in lspconfig.lua)
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('treesitter-folding', { clear = true }),
   callback = function()
-    vim.wo.foldlevel = 99
     local language = vim.treesitter.language.get_lang(vim.bo.filetype)
     if language and vim.treesitter.language.add(language) then
       vim.wo.foldmethod = 'expr'
-      vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+      vim.wo.foldexpr = vim.treesitter.foldexpr
     else
       vim.wo.foldmethod = 'syntax'
     end
@@ -121,9 +123,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
   group = vim.api.nvim_create_augroup('custom-win-separator', { clear = true }),
   pattern = 'neodarcula',
   callback = function()
-    for _, group in ipairs { 'WinSeparator', 'VertSplit' } do
-      vim.api.nvim_set_hl(0, group, { fg = '#393B40', bg = 'NONE' })
-    end
+    vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#393B40', bg = 'NONE' })
   end,
 })
 

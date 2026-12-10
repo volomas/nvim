@@ -323,7 +323,7 @@ end, { desc = 'Clean JDTLS workspace cache and project .settings (fixes m2e 1.8 
 
 -- ── Buffer-local keymaps (matching ideavimrc patterns) ────────────────────────
 local map = function(mode, lhs, rhs, desc)
-  vim.keymap.set(mode, lhs, rhs, { buffer = true, silent = true, desc = desc })
+  vim.keymap.set(mode, lhs, rhs, { buf = 0, silent = true, desc = desc })
 end
 
 -- Refactoring: <leader>r* (mirrors ideavimrc IntroduceVariable / ExtractMethod / IntroduceField)
@@ -427,7 +427,7 @@ end
 
 vim.api.nvim_create_autocmd('LspTokenUpdate', {
   group = param_augroup,
-  buffer = vim.api.nvim_get_current_buf(),
+  buf = vim.api.nvim_get_current_buf(),
   callback = function(args)
     local token = args.data.token
     if token.type ~= 'parameter' then

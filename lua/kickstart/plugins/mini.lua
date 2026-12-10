@@ -10,10 +10,13 @@ return {
       --  - ci'  - [C]hange [I]nside [']quote
       require('mini.ai').setup {
         -- NOTE: `an`/`in` clash with Neovim 0.12's built-in incremental selection (visual mode),
+        -- `al`/`il` clash with Neovim 0.13's built-in buffer/line text objects,
         -- and `aa`/`ia` are used by the treesitter parameter textobjects.
         mappings = {
           around_next = 'aN',
           inside_next = 'iN',
+          around_last = 'aL',
+          inside_last = 'iL',
         },
         n_lines = 500,
       }

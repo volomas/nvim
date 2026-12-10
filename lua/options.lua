@@ -11,6 +11,8 @@ vim.o.incsearch = true
 vim.o.number = true
 vim.o.relativenumber = true
 vim.o.scrolloff = 8
+-- Allow keeping 'scrolloff' padding even at the end of a file (new in 0.13)
+vim.o.scrolloffpad = 1
 vim.o.colorcolumn = '120'
 
 vim.o.shiftwidth = 4
@@ -93,6 +95,32 @@ vim.o.confirm = true
 
 -- Global floating window border (new in 0.12, replaces per-plugin border config)
 vim.o.winborder = 'rounded'
+
+-- Silence undo/redo messages (new 'u' flag in 0.13)
+vim.opt.shortmess:append 'u'
+
+-- Native folding defaults (Treesitter fallback in init.lua, LSP folding in lspconfig.lua)
+vim.o.foldcolumn = '0'
+vim.o.foldlevel = 99
+vim.o.foldlevelstart = 99
+vim.o.foldenable = true
+vim.o.foldtext = ''
+vim.opt.fillchars:append {
+  eob = ' ',
+  fold = ' ',
+  foldopen = '',
+  foldsep = ' ',
+  foldclose = '',
+}
+
+-- Experimental 0.13 message/cmdline UI (replaces legacy "Press ENTER" prompt)
+vim.opt.messagesopt:append { 'pager:<CR>', 'timeout:4000' }
+require('vim._core.ui2').enable {
+  enable = true,
+  msg = {
+    targets = 'cmd',
+  },
+}
 
 -- .http is detected natively in 0.12; map .rest to the same ft so kulala and
 -- tree-sitter queries apply to both.

@@ -35,7 +35,7 @@ return {
         callback = function(event)
           local map = function(keys, func, desc, mode)
             mode = mode or 'n'
-            vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+            vim.keymap.set(mode, keys, func, { buf = event.buf, desc = 'LSP: ' .. desc })
           end
 
           -- Telescope-based LSP navigation (overrides 0.12 defaults with picker UI)
@@ -60,11 +60,11 @@ return {
           map('<M-CR>', vim.lsp.buf.code_action, 'Code Action', { 'n', 'v' })
 
           local util = require 'util'
-          vim.keymap.set('n', '=o', util.organize_imports, { buffer = event.buf, desc = 'LSP: Organize Imports' })
+          vim.keymap.set('n', '=o', util.organize_imports, { buf = event.buf, desc = 'LSP: Organize Imports' })
 
           -- Signature help in insert mode (0.12 default is <C-S>, keeping <C-k> as well)
           vim.keymap.set('i', '<C-k>', vim.lsp.buf.signature_help, {
-            buffer = event.buf,
+            buf = event.buf,
             noremap = true,
             silent = true,
             desc = 'LSP: Signature Help',
@@ -77,13 +77,13 @@ return {
           if client and client:supports_method('textDocument/documentHighlight', event.buf) then
             local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-              buffer = event.buf,
+              buf = event.buf,
               group = highlight_augroup,
               callback = vim.lsp.buf.document_highlight,
             })
 
             vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-              buffer = event.buf,
+              buf = event.buf,
               group = highlight_augroup,
               callback = vim.lsp.buf.clear_references,
             })
@@ -92,9 +92,18 @@ return {
               group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
               callback = function(event2)
                 vim.lsp.buf.clear_references()
-                vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
+                vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buf = event2.buf }
               end,
             })
+          end
+
+          -- Native 0.13 LSP folding (treesitter-highlighted foldtext + workspace/foldingRange/refresh)
+          if client and client:supports_method('textDocument/foldingRange', event.buf) then
+            for _, win in ipairs(vim.fn.win_findbuf(event.buf)) do
+              vim.wo[win][0].foldmethod = 'expr'
+              vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+              vim.wo[win][0].foldtext = vim.lsp.foldtext
+            end
           end
 
           -- Toggle inlay hints

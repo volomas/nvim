@@ -1,21 +1,12 @@
 return {
-  "ThePrimeagen/refactoring.nvim",
+  'ThePrimeagen/refactoring.nvim',
   dependencies = {
-    "nvim-lua/plenary.nvim",
-    "nvim-treesitter/nvim-treesitter",
-    "lewis6991/async.nvim",
+    'nvim-lua/plenary.nvim',
+    'nvim-treesitter/nvim-treesitter',
   },
   config = function()
-    -- Neovim 0.12: refactoring.nvim needs async.nvim. promise-async (nvim-ufo)
-    -- also provides a module named `async`, so point refactoring at vim.async
-    -- and let nvim-ufo keep its own `async`.
-    local ok, async = pcall(require, "async")
-    if ok and async.wrap then
-      vim.async = async
-      package.loaded["async"] = nil
-    end
-    local refac = require("refactoring")
-    refac.setup({
+    local refac = require 'refactoring'
+    refac.setup {
       -- prompt for return type
       prompt_func_return_type = {
         go = true,
@@ -30,13 +21,14 @@ return {
         c = true,
         java = true,
       },
-    })
+    }
     -- Extract function supports only visual mode
-    vim.keymap.set("x", "<leader>rv", function() return require('refactoring').extract_var() end, { expr = true })
-    vim.keymap.set(
-      { "n", "x" },
-      "<leader>rr",
-      function() require('refactoring').select_refactor() end
-    )
+    vim.keymap.set('x', '<leader>rv', function()
+      return require('refactoring').extract_var()
+    end, { expr = true })
+    vim.keymap.set({ 'n', 'x' }, '<leader>rr', function()
+      require('refactoring').select_refactor()
+    end)
   end,
 }
+-- vim: ts=2 sts=2 sw=2 et

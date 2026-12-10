@@ -38,25 +38,25 @@ return {
       vim.keymap.set({ 'n', 'v' }, '\\r', function()
         require('kulala').run()
       end, {
-        buffer = buf,
+        buf = buf,
         desc = 'Kulala: run request under cursor',
       })
       vim.keymap.set('n', '\\e', function()
         require('kulala').set_selected_env()
       end, {
-        buffer = buf,
+        buf = buf,
         desc = 'Kulala: select environment',
       })
       vim.keymap.set('n', '\\y', function()
         require('kulala').copy()
       end, {
-        buffer = buf,
+        buf = buf,
         desc = 'Kulala: copy request as cURL',
       })
       vim.keymap.set('n', '\\p', function()
         require('kulala').from_curl()
       end, {
-        buffer = buf,
+        buf = buf,
         desc = 'Kulala: paste request from cURL',
       })
     end

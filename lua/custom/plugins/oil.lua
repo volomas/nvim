@@ -6,9 +6,6 @@ return {
     'refractalize/oil-git-status.nvim',
   },
   config = function()
-    -- nvim-tree used to suppress netrw; keep it off now that it is gone.
-    vim.g.loaded_netrw = 1
-    vim.g.loaded_netrwPlugin = 1
     require('oil').setup {
       default_file_explorer = true,
       columns = { 'icon' },

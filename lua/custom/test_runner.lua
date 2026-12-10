@@ -139,7 +139,7 @@ end
 ---@param buf integer
 function M.attach(buf)
   local map = function(lhs, rhs, desc)
-    vim.keymap.set('n', lhs, rhs, { buffer = buf, desc = desc })
+    vim.keymap.set('n', lhs, rhs, { buf = buf, desc = desc })
   end
 
   map('\\r', function()

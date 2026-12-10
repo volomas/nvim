@@ -93,14 +93,13 @@ vim.keymap.set('x', '<C-_>', 'gc', { remap = true, desc = 'Toggle comment' })
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
 
--- Highlight when yanking (copying) text
---  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
-vim.api.nvim_create_autocmd('TextYankPost', {
-  desc = 'Highlight when yanking (copying) text',
-  group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
+-- Highlight when yanking or putting text
+--  See `:help vim.hl.hl_op()`
+vim.api.nvim_create_autocmd({ 'TextYankPost', 'TextPutPost' }, {
+  desc = 'Highlight when yanking or putting text',
+  group = vim.api.nvim_create_augroup('kickstart-highlight-op', { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -119,7 +118,8 @@ vim.api.nvim_create_autocmd('BufReadPost', {
   end,
 })
 
--- Reload files changed outside Neovim (git checkout, formatters, other tools)
+-- Fallback check for external file changes (Neovim 0.13 'autoread' uses OS
+-- filewatchers, but FocusGained catches atomic rewrites or watcher limits)
 vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'TermLeave' }, {
   desc = 'Check for external file changes',
   group = vim.api.nvim_create_augroup('auto-checktime', { clear = true }),
