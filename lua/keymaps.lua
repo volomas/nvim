@@ -43,7 +43,12 @@ end, { desc = 'Run: Rerun Last Test / Debug' })
 vim.keymap.set('n', '\\s', function()
   require('custom.test_runner').stop()
 end, { desc = 'Run: Stop Test / Debug' })
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlight' })
+-- <C-l> (default :help mcursor-clear) is taken by tmux.nvim pane navigation, so <Esc> also clears multicursors
+local mcursor_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, mcursor_ns, 0, -1)
+end, { desc = 'Clear search highlight and multicursors' })
 vim.keymap.set('n', '<C-d>', '<C-d>zz')
 vim.keymap.set('n', '<C-u>', '<C-u>zz')
 vim.keymap.set('n', 'n', 'nzzzv')
