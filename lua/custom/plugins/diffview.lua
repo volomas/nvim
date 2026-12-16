@@ -1,5 +1,7 @@
 return {
-  'sindrets/diffview.nvim',
+  -- Actively maintained fork of sindrets/diffview.nvim (same `diffview` Lua module and commands)
+  'dlyongemallo/diffview-plus.nvim',
+  version = '*',
   dependencies = { 'nvim-tree/nvim-web-devicons' },
   cmd = {
     'DiffviewOpen',
@@ -8,12 +10,19 @@ return {
     'DiffviewToggleFiles',
     'DiffviewFocusFiles',
     'DiffviewRefresh',
+    'DiffviewDiffFiles',
+    'DiffviewDiffDirs',
+    'DiffviewMergeFiles',
+    'DiffviewWorktreeOverview',
+    'DiffviewToggleRibbons',
   },
   keys = {
     { '<leader>vo', '<cmd>DiffviewOpen<cr>', desc = '[V]cs: [O]pen diff view' },
     { '<leader>vc', '<cmd>DiffviewClose<cr>', desc = '[V]cs: [C]lose diff view' },
     { '<leader>vf', '<cmd>DiffviewFileHistory %<cr>', desc = '[V]cs: [F]ile history (current file)' },
     { '<leader>vF', '<cmd>DiffviewFileHistory<cr>', desc = '[V]cs: [F]ile history (repository)' },
+    -- History of the current file, each commit diffed against the live working copy
+    { '<leader>vp', '<cmd>DiffviewFileHistory --pin-local %<cr>', desc = '[V]cs: file history [P]inned to local' },
     -- IntelliJ-style review entry points
     { '<leader>vR', '<cmd>DiffviewOpen HEAD~1..HEAD<cr>', desc = '[V]cs: [R]eview last commit' },
     { '<leader>vS', '<cmd>DiffviewOpen --staged<cr>', desc = '[V]cs: review [S]taged changes' },
@@ -22,9 +31,17 @@ return {
   opts = {
     enhanced_diff_hl = true,
     view = {
-      -- Side-by-side (left | right) layout, like IntelliJ's diff viewer
-      default = { layout = 'diff2_horizontal' },
-      file_history = { layout = 'diff2_horizontal' },
+      -- Single-window unified (inline) diff by default; g<C-x> switches to
+      -- side-by-side (left | right, IntelliJ-style) and back.
+      default = { layout = 'diff1_inline' },
+      file_history = { layout = 'diff1_inline' },
+      cycle_layouts = {
+        default = { 'diff1_inline', 'diff2_horizontal' },
+      },
+      inline = {
+        style = 'unified', -- or 'overleaf' (deleted chars as inline strikethrough)
+        deletion_highlight = 'full_width', -- deleted lines tinted across the whole row
+      },
     },
     hooks = {
       -- Cleaner buffers while reviewing
