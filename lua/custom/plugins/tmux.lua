@@ -1,6 +1,7 @@
 return {
   "aserowy/tmux.nvim",
   config = function()
+    local in_rex = vim.env.REX_BLOCK ~= nil and vim.env.TMUX == nil
 
     require("tmux").setup {
       copy_sync = {
@@ -42,7 +43,7 @@ return {
         cycle_navigation = true,
 
         -- enables default keybindings (C-hjkl) for normal mode
-        enable_default_keybindings = true,
+        enable_default_keybindings = not in_rex,
 
         -- prevents unzoom tmux when navigating beyond vim border
         persist_zoom = false,
@@ -58,6 +59,23 @@ return {
         resize_step_y = 1,
       }
     }
+
+    if in_rex then
+      local function rex_navigate(wincmd_dir, rex_dir)
+        return function()
+          local win = vim.api.nvim_get_current_win()
+          vim.cmd('wincmd ' .. wincmd_dir)
+          if vim.api.nvim_get_current_win() == win then
+            vim.system { 'rex', 'focus', rex_dir }
+          end
+        end
+      end
+
+      vim.keymap.set('n', '<C-h>', rex_navigate('h', 'left'), { desc = 'Focus left split / Rex pane' })
+      vim.keymap.set('n', '<C-j>', rex_navigate('j', 'down'), { desc = 'Focus lower split / Rex pane' })
+      vim.keymap.set('n', '<C-k>', rex_navigate('k', 'up'), { desc = 'Focus upper split / Rex pane' })
+      vim.keymap.set('n', '<C-l>', rex_navigate('l', 'right'), { desc = 'Focus right split / Rex pane' })
+    end
 
   end
 }

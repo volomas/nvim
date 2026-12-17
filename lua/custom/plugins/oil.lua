@@ -18,6 +18,8 @@ return {
       },
       keymaps = {
         ['<leader>e'] = 'actions.close',
+        ['<C-h>'] = false,
+        ['<C-l>'] = false,
       },
     }
     -- Must run after oil's setup: it validates oil's win_options.signcolumn.
