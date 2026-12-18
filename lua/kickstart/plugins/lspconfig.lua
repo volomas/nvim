@@ -186,10 +186,6 @@ return {
         'goimports', -- Go imports formatter
         'gofumpt', -- Stricter Go formatter
         'golangci-lint', -- Go linter aggregator
-        -- Java toolchain (managed by ftplugin/java.lua via nvim-jdtls)
-        'jdtls',
-        'java-debug-adapter',
-        'java-test',
         'google-java-format',
         'bash-language-server',
         'shellcheck',
@@ -201,14 +197,9 @@ return {
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
       require('mason-lspconfig').setup {}
 
-      -- mason-lspconfig's automatic_enable defaults to true, so every installed
-      -- server gets vim.lsp.enable()d - including jdtls. Java is owned by
-      -- ftplugin/java.lua (nvim-jdtls plus the debug/test bundles and a
-      -- per-project workspace), so the automatic client is a second server: it
-      -- runs its own root detection and, for a file under
-      -- target/generated-sources/openapi (which contains its own pom.xml),
-      -- starts a separate workspace and JVM (~850 MB, full reindex, no
-      -- classpath). Keep jdtls out of the native enable path.
+      -- mason-lspconfig's automatic_enable defaults to true, so any installed
+      -- jdtls in Mason would auto-start alongside intellij-lsp.nvim. Keep
+      -- jdtls disabled in the native enable path.
       vim.lsp.enable('jdtls', false)
 
       -- Register and enable servers using native Neovim 0.12 API

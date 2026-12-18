@@ -27,7 +27,9 @@ return {
       ---@module 'dap-view'
       ---@type dapview.Config
       opts = {
-        auto_toggle = true,
+        -- Managed via dap.listeners below so `noDebug = true` runs (e.g. intellij-lsp
+        -- Run Test / Run Main) don't pop open the debugger UI.
+        auto_toggle = false,
         winbar = {
           controls = {
             enabled = true,
@@ -145,6 +147,26 @@ return {
         -- and configured in ftplugin/java.lua via nvim-jdtls
       },
     }
+
+    -- Auto-toggle nvim-dap-view only for actual debug sessions (skip `noDebug = true`
+    -- runs such as intellij-lsp.nvim's Run Test / Run Main, which use DAP as transport).
+    local function is_debug_session(session)
+      return not (session and session.config and session.config.noDebug)
+    end
+    for _, event in ipairs { 'attach', 'launch' } do
+      dap.listeners.before[event]['dap-view-auto-toggle'] = function(session)
+        if is_debug_session(session) then
+          require('dap-view').open()
+        end
+      end
+    end
+    for _, event in ipairs { 'event_terminated', 'disconnect' } do
+      dap.listeners.before[event]['dap-view-auto-toggle'] = function(session)
+        if is_debug_session(session) and vim.tbl_count(dap.sessions()) <= 1 then
+          require('dap-view').close(true)
+        end
+      end
+    end
 
     -- Track standalone DAP sessions so global `\u` reruns whichever ran last
     -- (neotest test or standalone DAP). neotest's DAP strategy registers a

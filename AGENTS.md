@@ -17,7 +17,7 @@ Kickstart.nvim fork targeting Neovim 0.13+. Plugin manager: lazy.nvim (SSH git U
 - `lua/kickstart/plugins/` — core plugin configs (LSP, treesitter, telescope, conform, lint, etc.)
 - `lua/custom/plugins/` — user plugin configs, auto-imported via `{ import = 'custom.plugins' }`
 - `lua/util.lua` — small helpers (e.g. `organize_imports`)
-- `ftplugin/` — filetype-specific config (go, java, lua, markdown). Java LSP (jdtls) lives here.
+- `ftplugin/` — filetype-specific config (go, java, lua, markdown).
 
 ## Code Style
 - `.stylua.toml`: 2-space indent, 160 col width, single quotes, no call parentheses
@@ -27,8 +27,7 @@ Kickstart.nvim fork targeting Neovim 0.13+. Plugin manager: lazy.nvim (SSH git U
 
 ## LSP / Tooling (Mason-managed)
 - **LSP servers**: gopls, lua_ls, bashls (registered via `vim.lsp.config` / `vim.lsp.enable`)
-- **Java**: jdtls via nvim-jdtls, configured in `ftplugin/java.lua` (not in lspconfig)
-- **Java runtime split**: jdtls runs on a JDK ≥ 25 (auto-detected from `$JDTLS_JAVA_HOME`, `~/.sdkman/candidates/java/*`, `/opt/homebrew/opt/openjdk@25`), while the project runtime stays `$JAVA_HOME` (21) via `java.configuration.runtimes`. jdtls ≥ 1.63 requires `Bundle-RequiredExecutionEnvironment: JavaSE-25` and dies with LSP exit code 13 on JDK 21.
+- **Java / Kotlin**: `JetBrains/intellij-lsp.nvim` configured in `lua/custom/plugins/java.lua` (buffer keymaps in `ftplugin/java.lua`, DAP + test runner built in)
 - **Formatters**: stylua, goimports, gofumpt, google-java-format, jq, shfmt, prettierd/prettier
 - **Linters**: golangci-lint (Go), shellcheck (sh/bash)
 
